@@ -15,24 +15,45 @@ let player = {
 };
 
 let obstacles = [];
+let coins = [];
 let score = 0;
+let coinCount = 0;
 let speed = 5;
 let running = false;
-let gameOver = false;
 let animationId;
+let frame = 0;
 
 const ground = 270;
 const gravity = 0.7;
 
 function drawPlayer() {
+  // Body
   ctx.fillStyle = "#ff5722";
-  ctx.fillRect(player.x, player.y, player.width, player.height);
+  ctx.fillRect(player.x, player.y + 15, 38, 35);
 
-  ctx.fillStyle = "white";
-  ctx.fillRect(player.x + 25, player.y + 10, 8, 8);
+  // Head
+  ctx.fillStyle = "#ffcc80";
+  ctx.beginPath();
+  ctx.arc(player.x + 20, player.y + 10, 15, 0, Math.PI * 2);
+  ctx.fill();
 
+  // Eye
   ctx.fillStyle = "black";
-  ctx.fillRect(player.x + 29, player.y + 12, 4, 4);
+  ctx.fillRect(player.x + 25, player.y + 7, 5, 5);
+
+  // Legs
+  ctx.strokeStyle = "#263238";
+  ctx.lineWidth = 5;
+
+  ctx.beginPath();
+  ctx.moveTo(player.x + 10, player.y + 45);
+  ctx.lineTo(player.x + 5, player.y + 53 + (frame % 2) * 5);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(player.x + 28, player.y + 45);
+  ctx.lineTo(player.x + 35, player.y + 53 - (frame % 2) * 5);
+  ctx.stroke();
 }
 
 function drawGround() {
@@ -54,6 +75,35 @@ function createObstacle() {
   }
 }
 
+function createCoin() {
+  if (
+    coins.length === 0 ||
+    coins[coins.length - 1].x < 300
+  ) {
+    coins.push({
+      x: canvas.width + Math.random() * 150,
+      y: 180 + Math.random() * 55,
+      radius: 11
+    });
+  }
+}
+
+function drawCoins() {
+  coins.forEach(coin => {
+    ctx.fillStyle = "#FFD700";
+    ctx.beginPath();
+    ctx.arc(coin.x, coin.y, coin.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#FF9800";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#fff176";
+    ctx.fillRect(coin.x - 2, coin.y - 6, 4, 12);
+  });
+}
+
 function drawObstacles() {
   ctx.fillStyle = "#795548";
 
@@ -68,7 +118,7 @@ function drawObstacles() {
 }
 
 function jump() {
-  if (!running || gameOver) return;
+  if (!running) return;
 
   if (!player.jumping) {
     player.velocity = -13;
@@ -78,6 +128,8 @@ function jump() {
 
 function update() {
   if (!running) return;
+
+  frame++;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -93,29 +145,43 @@ function update() {
   }
 
   createObstacle();
+  createCoin();
 
-  obstacles.forEach(obstacle => {
-    obstacle.x -= speed;
-  });
+  obstacles.forEach(o => o.x -= speed);
+  coins.forEach(c => c.x -= speed);
 
-  obstacles = obstacles.filter(obstacle => obstacle.x > -40);
+  obstacles = obstacles.filter(o => o.x > -40);
 
-  for (let obstacle of obstacles) {
+  for (let o of obstacles) {
     if (
-      player.x + player.width - 7 > obstacle.x &&
-      player.x + 7 < obstacle.x + obstacle.width &&
-      player.y + player.height > obstacle.y
+      player.x + player.width - 7 > o.x &&
+      player.x + 7 < o.x + o.width &&
+      player.y + player.height > o.y
     ) {
       endGame();
       return;
     }
   }
 
+  coins = coins.filter(coin => {
+    const dx = player.x + 20 - coin.x;
+    const dy = player.y + 25 - coin.y;
+
+    if (Math.sqrt(dx * dx + dy * dy) < 28) {
+      coinCount++;
+      return false;
+    }
+
+    return coin.x > -20;
+  });
+
   score++;
   speed = 5 + Math.floor(score / 500);
 
-  scoreText.textContent = Math.floor(score / 10);
+  scoreText.textContent =
+    Math.floor(score / 10) + " | Coins: " + coinCount;
 
+  drawCoins();
   drawPlayer();
   drawObstacles();
 
@@ -130,12 +196,14 @@ function startGame() {
   player.jumping = false;
 
   obstacles = [];
+  coins = [];
   score = 0;
+  coinCount = 0;
   speed = 5;
+  frame = 0;
   running = true;
-  gameOver = false;
 
-  scoreText.textContent = "0";
+  scoreText.textContent = "0 | Coins: 0";
   startBtn.textContent = "RESTART GAME";
 
   update();
@@ -143,7 +211,6 @@ function startGame() {
 
 function endGame() {
   running = false;
-  gameOver = true;
 
   ctx.fillStyle = "#222";
   ctx.font = "bold 38px Arial";
@@ -151,13 +218,13 @@ function endGame() {
   ctx.fillText("GAME OVER!", 400, 120);
 
   ctx.font = "22px Arial";
-  ctx.fillText("Your Score: " + Math.floor(score / 10), 400, 160);
+  ctx.fillText("Score: " + Math.floor(score / 10), 400, 160);
+  ctx.fillText("Coins: " + coinCount, 400, 195);
 
   startBtn.textContent = "PLAY AGAIN";
 }
 
 startBtn.addEventListener("click", startGame);
-
 canvas.addEventListener("click", jump);
 
 document.addEventListener("keydown", event => {
@@ -169,4 +236,6 @@ document.addEventListener("keydown", event => {
 
 drawGround();
 drawPlayer();
+  
+
   
