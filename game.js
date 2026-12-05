@@ -236,6 +236,5 @@ document.addEventListener("keydown", event => {
 
 drawGround();
 drawPlayer();
-  
-
-  
+    
+        
