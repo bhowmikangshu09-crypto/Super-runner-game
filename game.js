@@ -57,9 +57,39 @@ function drawPlayer() {
 }
 
 function drawGround() {
+  // Sky
+  ctx.fillStyle = "#87CEEB";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Sun
+  ctx.fillStyle = "#FFD700";
+  ctx.beginPath();
+  ctx.arc(700, 55, 30, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mountains
+  ctx.fillStyle = "#82B366";
+  ctx.beginPath();
+  ctx.moveTo(0, 230);
+  ctx.lineTo(150, 100);
+  ctx.lineTo(300, 230);
+  ctx.lineTo(450, 110);
+  ctx.lineTo(620, 230);
+  ctx.lineTo(800, 120);
+  ctx.lineTo(800, 270);
+  ctx.lineTo(0, 270);
+  ctx.fill();
+
+  // Ground
   ctx.fillStyle = "#3e9b43";
   ctx.fillRect(0, ground, canvas.width, 30);
+
+  // Grass
+  ctx.fillStyle = "#76d275";
+  ctx.fillRect(0, ground, canvas.width, 5);
 }
+
+
 
 function createObstacle() {
   if (
